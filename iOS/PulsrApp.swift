@@ -30,16 +30,29 @@ struct RootView: View {
 
     var body: some View {
         if store.hasOnboarded {
-            TabView {
-                Tab("Today", systemImage: "circle.circle") { NavigationStack { TodayView().routes() } }
-                Tab("Trends", systemImage: "chart.xyaxis.line") { NavigationStack { TrendsView().routes() } }
-                Tab("Journal", systemImage: "book.closed") { NavigationStack { JournalView().routes() } }
-                Tab("Coach", systemImage: "sparkles") { NavigationStack { CoachView() } }
-            }
-            .tabBarMinimizeBehavior(.onScrollDown)
-            .tint(.primary)
+            tabView
+                .tint(.primary)
         } else {
             OnboardingView()
+        }
+    }
+
+    @ViewBuilder
+    private var tabView: some View {
+        let content = TabView {
+            NavigationStack { TodayView().routes() }
+                .tabItem { Label("Today", systemImage: "circle.circle") }
+            NavigationStack { TrendsView().routes() }
+                .tabItem { Label("Trends", systemImage: "chart.xyaxis.line") }
+            NavigationStack { JournalView().routes() }
+                .tabItem { Label("Journal", systemImage: "book.closed") }
+            NavigationStack { CoachView() }
+                .tabItem { Label("Coach", systemImage: "sparkles") }
+        }
+        if #available(iOS 26.0, *) {
+            content.tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            content
         }
     }
 }

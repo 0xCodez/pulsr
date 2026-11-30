@@ -23,7 +23,13 @@ enum OrbPalette: Equatable {
 
     /// In light mode the colours are deepened so they read on a pale screen.
     func colors(light: Bool) -> [Color] {
-        hex.map { light ? Color(hex: $0).mix(with: .black, by: 0.22, in: .device) : Color(hex: $0) }
+        let scale = light ? 0.78 : 1.0
+        return hex.map { c in
+            Color(.sRGB,
+                  red: Double((c >> 16) & 0xFF) / 255 * scale,
+                  green: Double((c >> 8) & 0xFF) / 255 * scale,
+                  blue: Double(c & 0xFF) / 255 * scale)
+        }
     }
 }
 

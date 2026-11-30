@@ -133,7 +133,7 @@ struct JournalView: View {
                 }
                 .buttonStyle(.plain)
 
-                GlassEffectContainer(spacing: 10) {
+                AdaptiveGlassContainer(spacing: 10) {
                     VStack(spacing: 10) {
                         ForEach(Behavior.all) { b in
                             BehaviorRow(behavior: b, answer: journal.answer(b.id, on: date)) { value in
@@ -167,7 +167,7 @@ struct BehaviorRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .adaptiveGlass(in: .rect(cornerRadius: 20))
     }
 
     private func choice(_ title: String, selected: Bool, color: Color, action: @escaping () -> Void) -> some View {
@@ -248,6 +248,6 @@ struct ImpactRow: View {
             .frame(height: 8)
         }
         .padding(16)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .adaptiveGlass(in: .rect(cornerRadius: 20))
     }
 }

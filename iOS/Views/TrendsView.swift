@@ -95,7 +95,7 @@ struct TrendsView: View {
         let rec = avg(days.compactMap(\.recovery))
         let strain = avg(days.map(\.strain))
         let sleep = avg(days.compactMap { $0.raw.sleep?.asleep })
-        return GlassEffectContainer(spacing: 10) {
+        return AdaptiveGlassContainer(spacing: 10) {
             HStack(spacing: 10) {
                 stat("Avg Recovery", rec.map { "\($0.percent)%" } ?? "–", Theme.recoveryColor(rec))
                 stat("Avg Strain", strain?.oneDecimal ?? "–", Theme.strain[0])
@@ -111,7 +111,7 @@ struct TrendsView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .adaptiveGlass(in: .rect(cornerRadius: 22))
     }
 }
 
