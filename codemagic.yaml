@@ -1,0 +1,15 @@
+workflows:
+  ios-simulator-check:
+    name: Pulsr Xcode Build Check
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Compile iOS & watchOS Targets
+        script: |
+          xcodebuild build \
+            -project Pulsr.xcodeproj \
+            -scheme Pulsr \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
