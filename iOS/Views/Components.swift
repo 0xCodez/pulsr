@@ -2,6 +2,66 @@ import SwiftUI
 
 // MARK: - Glass surfaces
 
+struct AdaptiveGlassContainer<Content: View>: View {
+    var spacing: CGFloat? = nil
+    @ViewBuilder var content: () -> Content
+
+    init(spacing: CGFloat? = nil, @ViewBuilder content: @escaping () -> Content) {
+        self.spacing = spacing
+        self.content = content
+    }
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: spacing) {
+                content()
+            }
+        } else {
+            content()
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func adaptiveGlass<S: Shape>(tint: Color? = nil, interactive: Bool = false, in shape: S) -> some View {
+        if #available(iOS 26.0, *) {
+            let base: Glass = tint.map { Glass.regular.tint($0) } ?? .regular
+            self.glassEffect(interactive ? base.interactive() : base, in: shape)
+        } else {
+            self
+                .background {
+                    ZStack {
+                        shape.fill(.ultraThinMaterial)
+                        if let tint {
+                            shape.fill(tint)
+                        }
+                    }
+                }
+                .overlay {
+                    shape.stroke(Color.primary.opacity(0.12), lineWidth: 0.5)
+                }
+        }
+    }
+
+    @ViewBuilder
+    func adaptiveGlassButton(prominent: Bool = false) -> some View {
+        if #available(iOS 26.0, *) {
+            if prominent {
+                self.buttonStyle(.glassProminent)
+            } else {
+                self.buttonStyle(.glass)
+            }
+        } else {
+            if prominent {
+                self.buttonStyle(.borderedProminent)
+            } else {
+                self.buttonStyle(.bordered)
+            }
+        }
+    }
+}
+
 struct GlassCard<Content: View>: View {
     var cornerRadius: CGFloat = 28
     var tint: Color? = nil
@@ -12,7 +72,7 @@ struct GlassCard<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassEffect(tint.map { Glass.regular.tint($0.opacity(0.18)) } ?? .regular, in: .rect(cornerRadius: cornerRadius))
+            .adaptiveGlass(tint: tint?.opacity(0.18), in: .rect(cornerRadius: cornerRadius))
     }
 }
 
@@ -192,7 +252,7 @@ struct InsightCallout: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(.regular.tint(Color(hex: 0x6E7BFF).opacity(0.12)), in: .rect(cornerRadius: 22))
+        .adaptiveGlass(tint: Color(hex: 0x6E7BFF).opacity(0.12), in: .rect(cornerRadius: 22))
         .overlay {
             RoundedRectangle(cornerRadius: 22)
                 .strokeBorder(LinearGradient(colors: [Color(hex: 0x6E7BFF).opacity(0.7), Color(hex: 0x2FD4FF).opacity(0.3)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)

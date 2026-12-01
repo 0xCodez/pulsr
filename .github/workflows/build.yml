@@ -1,0 +1,14 @@
+name: Xcode Build Test
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build iOS & watchOS Simulators
+        run: |
+          xcodebuild build \
+            -project Pulsr.xcodeproj \
+            -scheme Pulsr \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO

@@ -19,7 +19,7 @@ final class Coach {
     private var lastContext = ""
 
     #if canImport(FoundationModels)
-    private var session: LanguageModelSession?
+    private var _session: Any?
     #endif
 
     private static let instructions = """
@@ -32,7 +32,9 @@ final class Coach {
 
     var isOnDevice: Bool {
         #if canImport(FoundationModels)
-        if case .available = SystemLanguageModel.default.availability { return true }
+        if #available(iOS 26.0, *), case .available = SystemLanguageModel.default.availability {
+            return true
+        }
         #endif
         return false
     }
@@ -43,9 +45,11 @@ final class Coach {
         defer { isThinking = false }
 
         #if canImport(FoundationModels)
-        if isOnDevice {
+        if #available(iOS 26.0, *), isOnDevice {
+            var session = _session as? LanguageModelSession
             if session == nil || context != lastContext {
                 session = LanguageModelSession(instructions: Self.instructions + "\n\nUser data: " + context)
+                _session = session
                 lastContext = context
             }
             do {
@@ -54,7 +58,7 @@ final class Coach {
                     return
                 }
             } catch {
-                session = nil
+                _session = nil
             }
         }
         #endif
@@ -64,7 +68,7 @@ final class Coach {
     func reset() {
         messages = []
         #if canImport(FoundationModels)
-        session = nil
+        _session = nil
         #endif
     }
 }
@@ -113,7 +117,7 @@ struct CoachView: View {
                         Text(coach.isOnDevice ? "ON-DEVICE · APPLE INTELLIGENCE" : "OFFLINE MODE")
                             .font(.caption2.weight(.bold)).tracking(1)
                             .padding(.horizontal, 8).padding(.vertical, 3)
-                            .glassEffect(.regular, in: .capsule)
+                            .adaptiveGlass(in: .capsule)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 8)
@@ -130,11 +134,11 @@ struct CoachView: View {
                         }
                     }
                     if coach.messages.isEmpty {
-                        GlassEffectContainer(spacing: 8) {
+                        AdaptiveGlassContainer(spacing: 8) {
                             VStack(alignment: .trailing, spacing: 8) {
                                 ForEach(suggestions, id: \.self) { s in
                                     Button(s) { send(s) }
-                                        .buttonStyle(.glass)
+                                        .adaptiveGlassButton()
                                         .font(.callout)
                                 }
                             }
@@ -155,20 +159,20 @@ struct CoachView: View {
     }
 
     private var inputBar: some View {
-        GlassEffectContainer(spacing: 8) {
+        AdaptiveGlassContainer(spacing: 8) {
             HStack(spacing: 8) {
                 Button { coach.reset() } label: { Image(systemName: "square.and.pencil").frame(width: 24, height: 24) }
-                    .buttonStyle(.glass)
+                    .adaptiveGlassButton()
                     .buttonBorderShape(.circle)
                 TextField("Ask anything about your data", text: $draft, axis: .vertical)
                     .focused($focused)
                     .lineLimit(1...4)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22))
+                    .adaptiveGlass(interactive: true, in: .rect(cornerRadius: 22))
                     .onSubmit { send(draft) }
                 Button { send(draft) } label: { Image(systemName: "arrow.up").font(.headline).frame(width: 24, height: 24) }
-                    .buttonStyle(.glassProminent)
+                    .adaptiveGlassButton(prominent: true)
                     .buttonBorderShape(.circle)
                     .tint(Color(hex: 0x6E7BFF))
                     .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || coach.isThinking)
@@ -192,7 +196,7 @@ struct CoachView: View {
                 Spacer(minLength: 50)
                 Text(text)
                     .padding(.horizontal, 14).padding(.vertical, 10)
-                    .glassEffect(.regular.tint(Color(hex: 0x6E7BFF).opacity(0.35)), in: .rect(cornerRadius: 18))
+                    .adaptiveGlass(tint: Color(hex: 0x6E7BFF).opacity(0.35), in: .rect(cornerRadius: 18))
             } else {
                 CoachAvatar()
                 Text(text).font(.callout).textSelection(.enabled)

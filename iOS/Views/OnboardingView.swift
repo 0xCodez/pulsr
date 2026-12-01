@@ -31,7 +31,7 @@ struct OnboardingView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    GlassEffectContainer(spacing: 12) {
+                    AdaptiveGlassContainer(spacing: 12) {
                         VStack(spacing: 12) {
                             ForEach(features.indices, id: \.self) { i in
                                 let (symbol, title, text) = features[i]
@@ -47,7 +47,7 @@ struct OnboardingView: View {
                                     Spacer(minLength: 0)
                                 }
                                 .padding(16)
-                                .glassEffect(.regular, in: .rect(cornerRadius: 22))
+                                .adaptiveGlass(in: .rect(cornerRadius: 22))
                             }
                         }
                     }
@@ -67,7 +67,7 @@ struct OnboardingView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                         }
-                        .buttonStyle(.glassProminent)
+                        .adaptiveGlassButton(prominent: true)
                         .tint(Theme.green.opacity(0.8))
                         .disabled(!HealthKitSource.isAvailable || connecting)
 
@@ -80,7 +80,7 @@ struct OnboardingView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                         }
-                        .buttonStyle(.glass)
+                        .adaptiveGlassButton()
 
                         Text("Pulsr is not a medical device and does not diagnose anything.")
                             .font(.caption)

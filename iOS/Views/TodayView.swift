@@ -44,14 +44,14 @@ struct TodayView: View {
                     .font(.footnote.weight(.bold))
                     .frame(width: 40, height: 40)
             }
-            .buttonStyle(.glass)
+            .adaptiveGlassButton()
             .buttonBorderShape(.circle)
 
             Spacer()
-            GlassEffectContainer(spacing: 8) {
+            AdaptiveGlassContainer(spacing: 8) {
                 HStack(spacing: 6) {
                     Button { withAnimation { store.step(-1) } } label: { Image(systemName: "chevron.left").frame(width: 22, height: 22) }
-                        .buttonStyle(.glass).buttonBorderShape(.circle)
+                        .adaptiveGlassButton().buttonBorderShape(.circle)
                         .disabled(store.selectedIndex == 0)
                     Text(store.isToday ? "TODAY" : (store.selected?.date.dayLabel ?? ""))
                         .font(.subheadline.weight(.semibold))
@@ -59,9 +59,9 @@ struct TodayView: View {
                         .frame(minWidth: 110)
                         .padding(.vertical, 10)
                         .padding(.horizontal, 14)
-                        .glassEffect(.regular, in: .capsule)
+                        .adaptiveGlass(in: .capsule)
                     Button { withAnimation { store.step(1) } } label: { Image(systemName: "chevron.right").frame(width: 22, height: 22) }
-                        .buttonStyle(.glass).buttonBorderShape(.circle)
+                        .adaptiveGlassButton().buttonBorderShape(.circle)
                         .disabled(store.isToday)
                 }
             }
@@ -70,7 +70,7 @@ struct TodayView: View {
             Image(systemName: store.source == .demo ? "sparkles.rectangle.stack" : "applewatch")
                 .font(.title3)
                 .frame(width: 40, height: 40)
-                .glassEffect(.regular, in: .circle)
+                .adaptiveGlass(in: .circle)
         }
         .padding(.top, 6)
     }
@@ -92,7 +92,7 @@ struct TodayView: View {
                 .frame(maxWidth: .infinity)
                 .contentShape(.rect)
             }
-            GlassEffectContainer(spacing: 10) {
+            AdaptiveGlassContainer(spacing: 10) {
                 HStack(spacing: 10) {
                     NavigationLink(value: Route.sleep) {
                         MetricCapsule(progress: (d.sleepPerformance ?? 0) / 100, color: Theme.sleep[0],
@@ -120,7 +120,7 @@ struct TodayView: View {
                     if d.isCalibrating {
                         Text("CALIBRATING").font(.caption2.weight(.bold)).tracking(1)
                             .padding(.horizontal, 8).padding(.vertical, 4)
-                            .glassEffect(.regular.tint(Theme.yellow.opacity(0.3)), in: .capsule)
+                            .adaptiveGlass(tint: Theme.yellow.opacity(0.3), in: .capsule)
                     }
                 }
                 Text(text.body).font(.callout).foregroundStyle(.secondary)
@@ -259,7 +259,7 @@ struct TodayView: View {
                 Text("No data yet").font(.title3.weight(.semibold))
                 Text(store.errorMessage ?? "Wear your Apple Watch through the day and to bed, then pull to refresh.")
                     .foregroundStyle(.secondary)
-                Button("Use demo data") { store.source = .demo }.buttonStyle(.glass)
+                Button("Use demo data") { store.source = .demo }.adaptiveGlassButton()
             }
         }
         .padding(.top, 60)
@@ -291,7 +291,7 @@ struct MetricCapsule: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 11)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
+        .adaptiveGlass(interactive: true, in: .rect(cornerRadius: 24))
     }
 }
 
@@ -316,7 +316,7 @@ struct RingTile: View {
         }
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 26))
+        .adaptiveGlass(interactive: true, in: .rect(cornerRadius: 26))
     }
 }
 
